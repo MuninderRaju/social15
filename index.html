@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET Social Methodology - Part 15</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff3e0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #ef6c00, #ff9800); color: white; padding: 25px; text-align: center; }
+        .timer-bar { background: #ffe0b2; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ffcc80; position: sticky; top: 0; z-index: 100; }
+        .quiz-body { padding: 25px; }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 10px; background: #fff; border-left: 5px solid #ef6c00; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #333; }
+        .option-item label { display: block; padding: 12px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.3s; margin-bottom: 10px; }
+        .option-item label:hover { background: #fff3e0; border-color: #ef6c00; }
+        #submit-btn { width: 100%; padding: 15px; background: #ef6c00; color: white; border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+        #result-section { display: none; padding: 30px; text-align: center; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: #ef6c00; color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 20px auto; font-weight: bold; }
+        .review-card { padding: 20px; margin-bottom: 20px; border-radius: 10px; text-align: left; border: 1px solid #ddd; }
+        .correct-card { border-left: 5px solid #28a745; background: #f4fff6; }
+        .wrong-card { border-left: 5px solid #dc3545; background: #fff5f5; }
+        .footer { background: #333; color: white; padding: 20px; text-align: center; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>TET Paper-2: Social Methodology</h1>
+        <p>Part 15: మూల్యాంకనం - నిరంతర సమగ్ర మూల్యాంకనం (CCE)</p>
+    </div>
+
+    <div class="timer-bar">
+        <div id="timer" style="font-weight: bold; color: #e65100; font-size: 1.2rem;">Time: 30:00</div>
+        <div id="q-counter">ప్రశ్నలు: 30</div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area">
+        <form id="quizForm">
+            <div id="questions-container"></div>
+            <button type="button" id="submit-btn" onclick="submitQuiz()">Submit Results / ఫలితాలు</button>
+        </form>
+    </div>
+
+    <div id="result-section">
+        <h2 style="color: #ef6c00;">Evaluation Mock Test Completed!</h2>
+        <div class="score-circle" id="score-val">0%</div>
+        <p id="marks-summary" style="margin-bottom: 20px; font-size: 1.2rem;"></p>
+        <div id="review-container"></div>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor:pointer; background:#333; color:white; border:none; border-radius:5px;">Restart Quiz</button>
+    </div>
+
+    <div class="footer">
+        <p><strong>Prepared by: A Muninder Raju</strong></p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "CCE అనగా పూర్తి రూపం ఏమిటి? | Full form of CCE?", options: ["Common Core Evaluation", "Continuous and Comprehensive Evaluation | Continuous and Comprehensive Evaluation", "Central Core Education", "None"], correct: 1 },
+        { q: "నిరంతర సమగ్ర మూల్యాంకనంలో 'సమగ్ర' (Comprehensive) అంటే ఏమిటి?", options: ["కేవలం పాఠ్యాంశాల అంచనా", "జ్ఞానాత్మక మరియు జ్ఞానేతర రంగాలు | Scholastic and Co-scholastic domains", "కేవలం క్రీడలు", "కేవలం మార్కులు"], correct: 1 },
+        { q: "నిర్మాణాత్మక మూల్యాంకనం (FA) సంవత్సరంలో ఎన్నిసార్లు నిర్వహిస్తారు?", options: ["2", "3", "4 | 4", "1"], correct: 2 },
+        { q: "సంగ్రహణాత్మక మూల్యాంకనం (SA) దేనిని సూచిస్తుంది?", options: ["పాఠం మధ్యలో చేసేది", "టర్మ్ చివరలో చేసేది | End of the term evaluation", "ప్రతి రోజూ చేసేది", "కేవలం ప్రాజెక్ట్ పనులు"], correct: 1 },
+        { q: "FA (Formative Assessment) లో 'పిల్లల భాగస్వామ్యం-ప్రతిస్పందనలు' కు ఎన్ని మార్కులు?", options: ["5", "10 | 10", "15", "20"], correct: 1 },
+        { q: "పాఠ్యపుస్తకంలోని 'ప్రకల్పన పనుల' (Projects) కు FA లో కేటాయించిన మార్కులు?", options: ["5", "10 | 10", "15", "20"], correct: 1 },
+        { q: "బోధనకు ముందే విద్యార్థుల పూర్వ జ్ఞానాన్ని పరీక్షించే మూల్యాంకనం?", options: ["లోప నిర్ధారణ మూల్యాంకనం | Diagnostic Evaluation", "సంగ్రహణాత్మక మూల్యాంకనం", "నిర్మాణాత్మక మూల్యాంకనం", "ఏదీ కాదు"], correct: 0 },
+        { q: "CCE పద్ధతిలో విద్యార్థుల ప్రగతిని మార్కులకు బదులుగా దేనిలో చూపిస్తారు?", options: ["శాతాలు", "గ్రేడులు | Grades", "ర్యాంకులు", "వ్యాఖ్యలు"], correct: 1 },
+        { q: "ఒక విద్యా సంవత్సరంలో ఎన్ని SA (Summative Assessment) పరీక్షలు ఉంటాయి?", options: ["1", "2 | 2 (As per latest guidelines)", "3", "4"], correct: 1 },
+        { q: "SA పరీక్షలో 'పట నైపుణ్యాలు' విద్యా ప్రమాణానికి ఎంత శాతం భారత్వం ఉంటుంది?", options: ["10%", "15%", "20%", "విద్యా ప్రమాణాల వెయిటేజీ ప్రకారం మారుతుంది"], correct: 3 },
+        { q: "బోధనా ప్రక్రియ జరుగుతున్నప్పుడు చేసే మూల్యాంకనం ఏది?", options: ["నిర్మాణాత్మక మూల్యాంకనం | Formative Assessment", "సంగ్రహణాత్మక మూల్యాంకనం", "వార్షిక పరీక్ష", "ఏదీ కాదు"], correct: 0 },
+        { q: "FA లో 'రాతాంశాలు' (Written works) కు ఎన్ని మార్కులు ఉంటాయి?", options: ["5", "10 | 10", "15", "20"], correct: 1 },
+        { q: "బ్లూ ప్రింట్ (Blue Print) అంటే ఏమిటి?", options: ["కేవలం ప్రశ్న పత్రం", "ప్రశ్నపత్ర తయారీకి మార్గదర్శక పట్టిక | Three dimensional table for test construction", "సమాధానాల కీ", "ర్యాంక్ లిస్ట్"], correct: 1 },
+        { q: "మంచి పరీక్షా పత్రానికి ఉండాల్సిన లక్షణం ఏమిటి?", options: ["విశ్వసనీయత | Reliability", "సప్రమాణత | Validity", "నిష్పాక్షికత", "పైవన్నీ | All the above"], correct: 3 },
+        { q: "విద్యార్థుల అభ్యసన లోపాలను గుర్తించి, వాటిని సవరించడానికి చేసే బోధన?", options: ["సాధారణ బోధన", "ఉపచార బోధన | Remedial Teaching", "కఠిన బోధన", "ఏదీ కాదు"], correct: 1 },
+        { q: "సాంఘిక శాస్త్రంలో వ్యాసరూప ప్రశ్నలు దేనిని అంచనా వేస్తాయి?", options: ["జ్ఞాపకశక్తిని", "విషయ అవగాహన మరియు విశ్లేషణ సామర్థ్యాన్ని | Understanding and Analysis", "వేగాన్ని", "అక్షర క్రమాన్ని"], correct: 1 },
+        { q: "CCE ద్వారా ఉపాధ్యాయుడికి కలిగే ప్రయోజనం ఏమిటి?", options: ["పని భారం పెరుగుతుంది", "బోధనా పద్ధతులను మెరుగుపరుచుకోవచ్చు | Improve teaching methods", "సమయం వృధా అవుతుంది", "ర్యాంకులు ఇవ్వడం సులభం"], correct: 1 },
+        { q: "నిర్మాణాత్మక మూల్యాంకనం (FA) మొత్తం ఎన్ని మార్కులకు నిర్వహిస్తారు?", options: ["20", "50 | 50", "80", "100"], correct: 1 },
+        { q: "FA లో 'లఘు పరీక్ష' (Slip Test) కు ఎన్ని మార్కులు కేటాయించారు?", options: ["10", "20 | 20", "25", "5"], correct: 1 },
+        { q: "విద్యార్థి ప్రవర్తన, విలువలు, వైఖరులను అంచనా వేయడానికి ఉపయోగపడే సాధనం?", options: ["ప్రశ్నపత్రం", "పరిశీలన మరియు చెక్ లిస్ట్ | Observation and Checklists", "స్లిప్ టెస్ట్", "వార్షిక పరీక్ష"], correct: 1 },
+        { q: "బోధన - అభ్యసన ప్రక్రియలో మూల్యాంకనం అనేది ఒక?", options: ["వేరు చేయలేని భాగం | Integral part", "అదనపు పని", "చివరలో చేసే ప్రక్రియ", "శిక్షా పద్ధతి"], correct: 0 },
+        { q: "ప్రశ్నపత్రంలో 'లక్ష్యాత్మక ప్రశ్నలు' (Objective questions) ఎందుకు ఉండాలి?", options: ["సిలబస్ మొత్తం కవర్ చేయడానికి | To cover entire syllabus", "విద్యార్థిని కన్ఫ్యూజ్ చేయడానికి", "మార్కులు తగ్గించడానికి", "ఏదీ కాదు"], correct: 0 },
+        { q: "విద్యార్థి చేసిన ప్రాజెక్ట్ పనుల రికార్డును ఏమంటారు?", options: ["నోట్ బుక్", "పోర్ట్‌ఫోలియో | Portfolio", "డైరీ", "అటెండెన్స్"], correct: 1 },
+        { q: "లోప నిర్ధారణ పరీక్ష (Diagnostic Test) తర్వాత ఉపాధ్యాయుడు ఏమి చేయాలి?", options: ["మార్కులు వేయాలి", "ఉపచార బోధన చేయాలి | Remedial teaching", "తల్లిదండ్రులను పిలవాలి", "శిక్షించాలి"], correct: 1 },
+        { q: "CCE పద్ధతిలో సహపాఠ్య అంశాలు (Co-scholastic) అంటే ఏమిటి?", options: ["కేవలం తెలుగు, ఇంగ్లీష్", "కళలు, వ్యాయామం, ఆరోగ్యం | Arts, Physical Education, Health", "గణితం, సైన్స్", "ఏదీ కాదు"], correct: 1 },
+        { q: "మూల్యాంకనం యొక్క ప్రధాన ఉద్దేశ్యం ఏమిటి?", options: ["శిక్షించడం", "అభ్యసన నాణ్యతను మెరుగుపరచడం | Improving quality of learning", "ర్యాంకులు ప్రకటించడం", "పాస్/ఫెయిల్ అని ముద్ర వేయడం"], correct: 1 },
+        { q: "కింది వాటిలో 'స్వీయ మూల్యాంకనం' (Self Evaluation) ఎవరికి వర్తిస్తుంది?", options: ["ఉపాధ్యాయుడికి", "విద్యార్థికి", "ఇద్దరికీ | Both teacher and student", "ఏదీ కాదు"], correct: 2 },
+        { q: "ప్రశ్నపత్రంలో కఠినత్వ స్థాయి ఎలా ఉండాలి?", options: ["అన్నీ కఠినంగా", "అన్నీ సులభంగా", "సులభం, సగటు, కఠినం ల మిశ్రమం | Mixture of easy, average and difficult", "ఏదీ కాదు"], correct: 2 },
+        { q: "విద్యార్థి తన తప్పులను తానే గుర్తించి సరిచేసుకోవడం ఏ మూల్యాంకనం?", options: ["స్వీయ మూల్యాంకనం | Self Assessment", "సహచర మూల్యాంకనం", "బాహ్య మూల్యాంకనం", "ఏదీ కాదు"], correct: 0 },
+        { q: "RTE చట్టం-2009 ప్రకారం ఏ తరగతి వరకు CCE అమలు చేయాలి?", options: ["5వ తరగతి", "8వ తరగతి | Up to 8th class", "10వ తరగతి", "12వ తరగతి"], correct: 1 }
+    ];
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let optionsHtml = q.options.map((opt, i) => `
+                <div class="option-item">
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                </div>
+            `).join('');
+            container.innerHTML += `<div class="question-card"><div class="question-text">${index + 1}. ${q.q}</div>${optionsHtml}</div>`;
+        });
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let reviewHtml = "";
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAns = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) score++;
+            reviewHtml += `<div class="review-card ${isCorrect ? 'correct-card' : 'wrong-card'}">
+                <p><strong>Q ${index + 1}:</strong> ${q.q}</p>
+                <p>మీ సమాధానం: ${userAns === -1 ? 'గుర్తించలేదు' : q.options[userAns]}</p>
+                ${!isCorrect ? `<p style="color:green; font-weight:bold;">సరైన సమాధానం: ${q.options[q.correct]}</p>` : ''}
+            </div>`;
+        });
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-val').innerText = `${((score/30)*100).toFixed(1)}%`;
+        document.getElementById('marks-summary').innerText = `మీరు 30 కి ${score} మార్కులు సాధించారు.`;
+        document.getElementById('review-container').innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+
+    window.onload = renderQuestions;
+</script>
+</body>
+</html>
